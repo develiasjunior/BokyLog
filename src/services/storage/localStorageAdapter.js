@@ -1,6 +1,6 @@
 // Único arquivo que conhece o LocalStorage. Para usar um backend,
 // troque esta implementação (ou os repositórios) por chamadas fetch.
-const PREFIX = 'gymlog:';
+const PREFIX = 'bokylog:';
 
 export const storage = {
   read(key, fallback) {

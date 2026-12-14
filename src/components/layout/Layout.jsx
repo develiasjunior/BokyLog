@@ -19,7 +19,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <strong className="brand">Gym<span>Log</span></strong>
+        <strong className="brand">Boky<span>Log</span></strong>
         {profile && (
           <div className="sidebar-profile">
             <strong>Olá, {profile.name}</strong>

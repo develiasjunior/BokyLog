@@ -20,7 +20,7 @@ export default function Onboarding() {
   return (
     <div className="onboarding-shell">
       <Card className="onboarding-card holo-edge">
-        <strong className="brand onboarding-brand">Gym<span>Log</span></strong>
+        <strong className="brand onboarding-brand">Boky<span>Log</span></strong>
         <h1>Crie seu perfil</h1>
         <p className="muted">Preencha seus dados básicos para personalizar seu painel de treinos.</p>
 
