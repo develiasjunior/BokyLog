@@ -12,10 +12,11 @@ import {
   YAxis,
 } from 'recharts';
 import { useData } from '../context/DataProvider';
-import { Button, Card, EmptyState, Field, PageHeader } from '../components/ui';
+import { Avatar, Button, Card, EmptyState, Field, PageHeader } from '../components/ui';
 import { workoutVolume } from '../domain/workout';
 import { analyzeEvolution } from '../domain/evolution';
 import { validateProfile } from '../domain/validation';
+import { compressImageFile } from '../utils/image';
 import { formatDate, formatNumber } from '../utils';
 
 const WINDOWS = [
@@ -65,9 +66,21 @@ export default function Dashboard() {
       name: profile.name,
       weight: String(profile.weight),
       height: String(profile.height),
+      avatar: profile.avatar || null,
     });
     setErrors({});
     setEditingProfile(true);
+  }
+
+  async function handleAvatarChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, { maxSize: 360, quality: 0.8 });
+      setForm((prev) => ({ ...prev, avatar: dataUrl }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, avatar: err.message }));
+    }
   }
 
   function handleSaveProfile(e) {
@@ -117,6 +130,25 @@ export default function Dashboard() {
     <Card>
       <h2 className="card-title" style={{ marginBottom: 12 }}>Atualizar dados</h2>
       <form onSubmit={handleSaveProfile} className="onboarding-form">
+        <div className="avatar-picker">
+          <Avatar src={form.avatar} name={form.name} size={64} />
+          <div className="avatar-picker-actions">
+            <label className="btn btn-ghost btn-sm">
+              Escolher foto
+              <input type="file" accept="image/*" hidden onChange={handleAvatarChange} />
+            </label>
+            {form.avatar && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => setForm((prev) => ({ ...prev, avatar: null }))}
+              >
+                Remover foto
+              </button>
+            )}
+            {errors.avatar && <small className="error">{errors.avatar}</small>}
+          </div>
+        </div>
         <div className="form-grid">
           <Field label="Nome" error={errors.name}>
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -135,7 +167,10 @@ export default function Dashboard() {
     </Card>
   ) : (
     <Card className="profile-strip">
-      <div><span className="muted">Peso atual</span><strong>{formatNumber(profile.weight)} kg</strong></div>
+      <div className="profile-identity">
+        <Avatar src={profile.avatar} name={profile.name} size={48} />
+        <div><span className="muted">Peso atual</span><strong>{formatNumber(profile.weight)} kg</strong></div>
+      </div>
       <div><span className="muted">Altura</span><strong>{formatNumber(profile.height)} cm</strong></div>
       <div><span className="muted">IMC</span><strong>{imc.toFixed(1).replace('.', ',')}</strong></div>
     </Card>

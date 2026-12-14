@@ -9,6 +9,7 @@ import History from './pages/History';
 import Progress from './pages/Progress';
 import NextWorkout from './pages/NextWorkout';
 import Cardio from './pages/Cardio';
+import Comparison from './pages/Comparison';
 
 export default function App() {
   const { profile } = useData();
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="evolucao" element={<Progress />} />
         <Route path="proximo" element={<NextWorkout />} />
         <Route path="cardio" element={<Cardio />} />
+        <Route path="comparacao" element={<Comparison />} />
       </Route>
     </Routes>
   );

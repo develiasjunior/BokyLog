@@ -26,3 +26,4 @@ function createRepository(key) {
 export const workoutRepository = createRepository('workouts');
 export const templateRepository = createRepository('templates');
 export const cardioRepository = createRepository('cardio');
+export const challengeRepository = createRepository('challenges');

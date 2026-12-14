@@ -22,3 +22,25 @@ export const PageHeader = ({ title, subtitle, action }) => (
 export const EmptyState = ({ title, text, action }) => (
   <div className="empty"><h3>{title}</h3><p>{text}</p>{action}</div>
 );
+
+export function Avatar({ src, name = '', size = 40 }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || '?';
+
+  return src ? (
+    <img
+      src={src}
+      alt={name || 'Avatar'}
+      className="avatar"
+      style={{ width: size, height: size }}
+    />
+  ) : (
+    <span className="avatar avatar-fallback" style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}>
+      {initials}
+    </span>
+  );
+}

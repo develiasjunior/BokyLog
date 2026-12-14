@@ -126,9 +126,32 @@ textarea { margin-top: 14px; resize: vertical; min-height: 44px; color: var(--in
 .onboarding-form { display: grid; gap: 16px; margin-top: 8px; }
 .onboarding-submit { width: 100%; justify-content: center; margin-top: 4px; }
 
-.sidebar-profile { margin: 0 4px 18px; padding: 12px; border-radius: var(--radius-sm); background: rgba(255,255,255,.06); display: grid; gap: 2px; }
-.sidebar-profile strong { font-size: .95rem; color: #fff; }
+.sidebar-profile { margin: 0 4px 18px; padding: 12px; border-radius: var(--radius-sm); background: rgba(255,255,255,.06); display: flex; align-items: center; gap: 10px; }
+.sidebar-profile strong { display: block; font-size: .95rem; color: #fff; }
 .sidebar-profile span { font-size: .78rem; color: #aab1bb; font-variant-numeric: tabular-nums; }
+
+.avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid var(--border); background: var(--surface-2); }
+.avatar-fallback { display: inline-grid; place-items: center; font-weight: 800; color: var(--info); background: #eceeff; }
+.avatar-picker { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.avatar-picker-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-sm { padding: 8px 12px; font-size: .84rem; }
+.profile-identity { display: flex; align-items: center; gap: 12px; }
+
+.days-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.challenge-banner { display: grid; gap: 12px; }
+.progress-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 999px; background: var(--holo); transition: width .25s ease; }
+
+.compare-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.compare-photo-box { display: grid; gap: 8px; align-content: start; }
+.compare-photo-box img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); }
+.compare-photo-meta { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; }
+
+.photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.photo-thumb { display: grid; gap: 6px; }
+.photo-thumb img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.photo-thumb-foot { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
+.day-activity-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 
 .profile-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .profile-strip div { display: grid; gap: 2px; }

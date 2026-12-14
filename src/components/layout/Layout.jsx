@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, Target, HeartPulse } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, Target, HeartPulse, Columns2 } from 'lucide-react';
 import { useData } from '../../context/DataProvider';
+import { Avatar } from '../ui';
 import { formatNumber } from '../../utils';
 
 const NAV = [
@@ -11,6 +12,7 @@ const NAV = [
   { to: '/evolucao', label: 'Evolução', icon: TrendingUp },
   { to: '/proximo', label: 'Próximo treino', icon: Target },
   { to: '/cardio', label: 'Cardio', icon: HeartPulse },
+  { to: '/comparacao', label: 'Comparação', icon: Columns2 },
 ];
 
 export default function Layout() {
@@ -22,8 +24,11 @@ export default function Layout() {
         <strong className="brand">Boky<span>Log</span></strong>
         {profile && (
           <div className="sidebar-profile">
-            <strong>Olá, {profile.name}</strong>
-            <span>{formatNumber(profile.weight)} kg · {formatNumber(profile.height)} cm</span>
+            <Avatar src={profile.avatar} name={profile.name} size={38} />
+            <div>
+              <strong>Olá, {profile.name}</strong>
+              <span>{formatNumber(profile.weight)} kg · {formatNumber(profile.height)} cm</span>
+            </div>
           </div>
         )}
         <nav>

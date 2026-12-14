@@ -1,13 +1,25 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useData } from '../context/DataProvider';
-import { Button, Card, Field } from '../components/ui';
+import { Avatar, Button, Card, Field } from '../components/ui';
 import { validateProfile } from '../domain/validation';
+import { compressImageFile } from '../utils/image';
 
 export default function Onboarding() {
   const { saveProfile } = useData();
-  const [form, setForm] = useState({ name: '', weight: '', height: '' });
+  const [form, setForm] = useState({ name: '', weight: '', height: '', avatar: null });
   const [errors, setErrors] = useState({});
+
+  async function handleAvatarChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, { maxSize: 360, quality: 0.8 });
+      setForm((prev) => ({ ...prev, avatar: dataUrl }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, avatar: err.message }));
+    }
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -25,6 +37,16 @@ export default function Onboarding() {
         <p className="muted">Preencha seus dados básicos para personalizar seu painel de treinos.</p>
 
         <form onSubmit={handleSubmit} className="onboarding-form">
+          <div className="avatar-picker">
+            <Avatar src={form.avatar} name={form.name} size={56} />
+            <div className="avatar-picker-actions">
+              <label className="btn btn-ghost btn-sm">
+                Escolher avatar (opcional)
+                <input type="file" accept="image/*" hidden onChange={handleAvatarChange} />
+              </label>
+              {errors.avatar && <small className="error">{errors.avatar}</small>}
+            </div>
+          </div>
           <Field label="Nome" error={errors.name}>
             <input
               type="text"
