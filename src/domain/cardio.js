@@ -3,6 +3,7 @@ import { today } from '../utils';
 export const CARDIO_TYPES = [
   'Corrida',
   'Caminhada',
+  'Esteira inclinada',
   'Bicicleta',
   'Elíptico',
   'Remo',

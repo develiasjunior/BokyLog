@@ -10,9 +10,21 @@ export function validateWorkout(w) {
     if (!(min >= 1 && max >= min)) errors[`ex${i}range`] = 'Faixa de reps inválida.';
     if (!ex.sets.length) errors[`ex${i}sets`] = 'Adicione pelo menos uma série.';
     ex.sets.forEach((s, j) => {
-      const weight = Number(s.weight), reps = Number(s.reps);
-      if (s.weight === '' || weight < 0) errors[`ex${i}s${j}`] = 'Carga inválida.';
-      else if (!Number.isInteger(reps) || reps < 1) errors[`ex${i}s${j}`] = 'Reps inválidas.';
+      const weight = Number(s.weight);
+      if (s.weight === '' || weight < 0) {
+        errors[`ex${i}s${j}`] = 'Carga inválida.';
+        return;
+      }
+      if (ex.unilateral) {
+        const right = Number(s.repsRight);
+        const left = Number(s.repsLeft);
+        if (!Number.isInteger(right) || right < 1 || !Number.isInteger(left) || left < 1) {
+          errors[`ex${i}s${j}`] = 'Informe reps válidas para Direita e Esquerda.';
+        }
+      } else {
+        const reps = Number(s.reps);
+        if (!Number.isInteger(reps) || reps < 1) errors[`ex${i}s${j}`] = 'Reps inválidas.';
+      }
     });
   });
   return errors;

@@ -30,11 +30,15 @@ export default function Templates() {
       ...tpl,
       exercises: tpl.exercises.map((ex) => ({
         ...ex,
+        unilateral: Boolean(ex.unilateral),
         notes: ex.notes || '',
         repRange: { min: String(ex.repRange.min), max: String(ex.repRange.max) },
         sets: ex.sets.map((s) => ({
           weight: s.weight === '' || s.weight == null ? '' : String(s.weight),
           reps: s.reps === '' || s.reps == null ? '' : String(s.reps),
+          repsRight: s.repsRight === '' || s.repsRight == null ? '' : String(s.repsRight),
+          repsLeft: s.repsLeft === '' || s.repsLeft == null ? '' : String(s.repsLeft),
+          technique: s.technique || '',
         })),
       })),
     });

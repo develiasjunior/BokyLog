@@ -3,7 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Play, Sparkles } from 'lucide-react';
 import { useData } from '../context/DataProvider';
 import { Button, Card, EmptyState, PageHeader } from '../components/ui';
-import { suggestExerciseProgression, workoutFromTemplate } from '../domain/workout';
+import {
+  formatSetLabel,
+  getTechniqueLabel,
+  suggestExerciseProgression,
+  workoutFromTemplate,
+} from '../domain/workout';
 import { formatDate } from '../utils';
 
 function detectNextTemplateId(templates, workouts) {
@@ -149,9 +154,15 @@ export default function NextWorkout() {
               <div className="last-session">
                 <span className="muted">Última vez ({formatDate(advice.lastSession.date)}):</span>
                 <div className="set-chips">
-                  {advice.lastSession.sets.map((s, idx) => (
-                    <span key={idx} className="chip">{s.weight} kg × {s.reps}</span>
-                  ))}
+                  {advice.lastSession.sets.map((s, idx) => {
+                    const tech = getTechniqueLabel(s.technique);
+                    return (
+                      <span key={idx} className="chip">
+                        {formatSetLabel(s, s.unilateral)}
+                        {tech && <em className="chip-tech">{tech}</em>}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             )}

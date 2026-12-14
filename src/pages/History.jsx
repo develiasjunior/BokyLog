@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Pencil, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { useData } from '../context/DataProvider';
 import { Button, Card, EmptyState, PageHeader } from '../components/ui';
-import { exerciseVolume, workoutVolume } from '../domain/workout';
+import { exerciseVolume, formatSetLabel, getTechniqueLabel, workoutVolume } from '../domain/workout';
 import { createId, formatDate, formatNumber, today } from '../utils';
 
 function toEditableWorkout(w, asCopy = false) {
@@ -14,9 +14,16 @@ function toEditableWorkout(w, asCopy = false) {
     exercises: w.exercises.map((ex) => ({
       ...ex,
       id: asCopy ? createId() : ex.id,
+      unilateral: Boolean(ex.unilateral),
       notes: ex.notes || '',
       repRange: { min: String(ex.repRange.min), max: String(ex.repRange.max) },
-      sets: ex.sets.map((s) => ({ weight: String(s.weight), reps: String(s.reps) })),
+      sets: ex.sets.map((s) => ({
+        weight: String(s.weight),
+        reps: s.reps == null ? '' : String(s.reps),
+        repsRight: s.repsRight == null ? '' : String(s.repsRight),
+        repsLeft: s.repsLeft == null ? '' : String(s.repsLeft),
+        technique: s.technique || '',
+      })),
     })),
   };
 }
@@ -140,11 +147,15 @@ export default function History() {
                           </span>
                         </div>
                         <div className="set-chips">
-                          {ex.sets.map((s, idx) => (
-                            <span key={idx} className="chip">
-                              {s.weight} kg × {s.reps}
-                            </span>
-                          ))}
+                          {ex.sets.map((s, idx) => {
+                            const tech = getTechniqueLabel(s.technique);
+                            return (
+                              <span key={idx} className="chip">
+                                {formatSetLabel(s, ex.unilateral)}
+                                {tech && <em className="chip-tech">{tech}</em>}
+                              </span>
+                            );
+                          })}
                         </div>
                         {ex.notes && <p className="muted note-line">{ex.notes}</p>}
                       </div>
