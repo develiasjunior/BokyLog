@@ -8,13 +8,33 @@ import { emptyExercise, emptySet, emptyWorkout, normalizeWorkout, workoutFromTem
 import { validateWorkout } from '../domain/validation';
 import { formatNumber } from '../utils';
 
+const DRAFT_KEY = 'bokylog:workout_draft';
+
+function loadDraft() {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function LogWorkout() {
   const { workouts, templates } = useData();
   const location = useLocation();
   const navigate = useNavigate();
-  const [workout, setWorkout] = useState(() => location.state?.prefill || emptyWorkout());
+  const [workout, setWorkout] = useState(() => location.state?.prefill || loadDraft() || emptyWorkout());
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
+
+  useEffect(() => {
+    if (workout.id) return;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(workout));
+    } catch {
+      // ignora erro de quota
+    }
+  }, [workout]);
 
   useEffect(() => {
     if (location.state?.prefill) {
@@ -48,6 +68,7 @@ export default function LogWorkout() {
     try {
       const wasEditing = Boolean(workout.id);
       await workouts.save(normalizeWorkout(workout));
+      sessionStorage.removeItem(DRAFT_KEY);
       setWorkout(emptyWorkout());
       setStatus({ type: 'ok', text: wasEditing ? 'Treino atualizado.' : 'Treino salvo.' });
     } catch {
