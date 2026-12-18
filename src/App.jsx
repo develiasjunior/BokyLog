@@ -10,9 +10,12 @@ import Progress from './pages/Progress';
 import NextWorkout from './pages/NextWorkout';
 import Cardio from './pages/Cardio';
 import Comparison from './pages/Comparison';
+import Auth from './pages/Auth';
 
 export default function App() {
-  const { profile } = useData();
+  const { profile, profileLoading, user, authLoading, isSupabaseConfigured } = useData();
+  if (authLoading || profileLoading) return null;
+  if (isSupabaseConfigured && !user) return <Auth />;
   if (!profile) return <Onboarding />;
 
   return (

@@ -1,24 +1,73 @@
 import { storage } from './localStorageAdapter';
+import { supabase, isSupabaseConfigured } from '../supabaseClient';
 import { createId } from '../../utils';
 
-// Métodos assíncronos de propósito: a interface já fica pronta para uma API.
-function createRepository(key) {
+async function getAuthUserId() {
+  if (!isSupabaseConfigured) return null;
+  const { data } = await supabase.auth.getUser();
+  return data?.user?.id || null;
+}
+
+function createRepository(table) {
   return {
     async getAll() {
-      return storage.read(key, []);
+      const userId = await getAuthUserId();
+      if (!userId) return storage.read(table, []);
+
+      const { data, error } = await supabase
+        .from(table)
+        .select('data')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+      return (data || []).map((row) => row.data);
     },
+
     async save(item) {
-      const all = storage.read(key, []);
       const now = new Date().toISOString();
-      const exists = item.id && all.some((i) => i.id === item.id);
-      const saved = exists
-        ? { ...item, updatedAt: now }
-        : { ...item, id: createId(), createdAt: now, updatedAt: now };
-      storage.write(key, exists ? all.map((i) => (i.id === saved.id ? saved : i)) : [...all, saved]);
+      const id = item.id || createId();
+      const saved = {
+        ...item,
+        id,
+        createdAt: item.createdAt || now,
+        updatedAt: now,
+      };
+
+      const userId = await getAuthUserId();
+      if (!userId) {
+        const all = storage.read(table, []);
+        const exists = all.some((i) => i.id === id);
+        storage.write(table, exists ? all.map((i) => (i.id === id ? saved : i)) : [...all, saved]);
+        return saved;
+      }
+
+      const { error } = await supabase.from(table).upsert({
+        id,
+        user_id: userId,
+        data: saved,
+        created_at: saved.createdAt,
+        updated_at: saved.updatedAt,
+      });
+
+      if (error) throw error;
       return saved;
     },
+
     async remove(id) {
-      storage.write(key, storage.read(key, []).filter((i) => i.id !== id));
+      const userId = await getAuthUserId();
+      if (!userId) {
+        storage.write(table, storage.read(table, []).filter((i) => i.id !== id));
+        return;
+      }
+
+      const { error } = await supabase
+        .from(table)
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId);
+
+      if (error) throw error;
     },
   };
 }

@@ -9,6 +9,8 @@ export default function Onboarding() {
   const { saveProfile } = useData();
   const [form, setForm] = useState({ name: '', weight: '', height: '', avatar: null });
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   async function handleAvatarChange(e) {
     const file = e.target.files?.[0];
@@ -21,12 +23,20 @@ export default function Onboarding() {
     }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setSubmitError('');
     const found = validateProfile(form);
     setErrors(found);
     if (Object.keys(found).length) return;
-    saveProfile(form);
+    setSaving(true);
+    try {
+      await saveProfile(form);
+    } catch (err) {
+      setSubmitError(err?.message || 'Erro ao salvar perfil. Verifique se o schema.sql foi executado no Supabase.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -82,8 +92,10 @@ export default function Onboarding() {
             </Field>
           </div>
 
-          <Button type="submit" className="onboarding-submit">
-            Começar a treinar <ArrowRight size={18} />
+          {submitError && <p className="error">{submitError}</p>}
+
+          <Button type="submit" className="onboarding-submit" disabled={saving}>
+            {saving ? 'Salvando…' : <>Começar a treinar <ArrowRight size={18} /></>}
           </Button>
         </form>
       </Card>

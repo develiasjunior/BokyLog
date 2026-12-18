@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, Target, HeartPulse, Columns2 } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, Target, HeartPulse, Columns2, LogOut } from 'lucide-react';
 import { useData } from '../../context/DataProvider';
 import { Avatar } from '../ui';
 import { formatNumber } from '../../utils';
@@ -16,7 +16,7 @@ const NAV = [
 ];
 
 export default function Layout() {
-  const { profile } = useData();
+  const { profile, signOut, isSupabaseConfigured } = useData();
 
   return (
     <div className="shell">
@@ -37,6 +37,11 @@ export default function Layout() {
               <Icon size={20} strokeWidth={1.8} /><span>{label}</span>
             </NavLink>
           ))}
+          {isSupabaseConfigured && (
+            <button type="button" className="nav-link nav-logout" onClick={signOut}>
+              <LogOut size={20} strokeWidth={1.8} /><span>Sair</span>
+            </button>
+          )}
         </nav>
       </aside>
       <main className="content"><Outlet /></main>
