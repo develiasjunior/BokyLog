@@ -29,5 +29,5 @@ export function useCollection(repository) {
     await reload();
   }, [repository, reload]);
 
-  return { items, loading, error, save, remove };
+  return { items, loading, error, save, remove, reload };
 }
