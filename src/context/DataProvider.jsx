@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useCollection } from '../hooks/useCollection';
 import {
   workoutRepository,
@@ -16,6 +16,7 @@ export function DataProvider({ children }) {
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
   const [profile, setProfile] = useState(() => (isSupabaseConfigured ? null : storage.read('profile', null)));
   const [profileLoading, setProfileLoading] = useState(isSupabaseConfigured);
+  const lastUserIdRef = useRef(undefined);
 
   const workouts = useCollection(workoutRepository);
   const templates = useCollection(templateRepository);
@@ -68,13 +69,18 @@ export function DataProvider({ children }) {
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
       const sessionUser = data?.session?.user || null;
+      lastUserIdRef.current = sessionUser?.id || null;
       setUser(sessionUser);
       setAuthLoading(false);
       reloadAll(sessionUser);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'TOKEN_REFRESHED') return;
       const sessionUser = session?.user || null;
+      const nextId = sessionUser?.id || null;
+      if (nextId === lastUserIdRef.current) return;
+      lastUserIdRef.current = nextId;
       setUser(sessionUser);
       reloadAll(sessionUser);
     });
