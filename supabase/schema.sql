@@ -80,3 +80,12 @@ create policy "Users can manage own challenges"
   on public.challenges for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Limites de tamanho para evitar abuso de armazenamento via API
+alter table public.profiles
+  drop constraint if exists profiles_avatar_size,
+  add constraint profiles_avatar_size check (avatar is null or length(avatar) <= 300000);
+
+alter table public.challenges
+  drop constraint if exists challenges_data_size,
+  add constraint challenges_data_size check (octet_length(data::text) <= 2000000);

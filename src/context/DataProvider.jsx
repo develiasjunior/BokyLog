@@ -119,6 +119,7 @@ export function DataProvider({ children }) {
   }, [user]);
 
   const signOut = useCallback(async () => {
+    sessionStorage.removeItem('bokylog:workout_draft');
     if (!isSupabaseConfigured) return;
     await supabase.auth.signOut();
   }, []);
