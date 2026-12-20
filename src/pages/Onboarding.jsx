@@ -32,8 +32,8 @@ export default function Onboarding() {
     setSaving(true);
     try {
       await saveProfile(form);
-    } catch (err) {
-      setSubmitError(err?.message || 'Erro ao salvar perfil. Verifique se o schema.sql foi executado no Supabase.');
+    } catch {
+      setSubmitError('Não foi possível salvar seu perfil. Tente novamente.');
     } finally {
       setSaving(false);
     }

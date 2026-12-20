@@ -41,7 +41,16 @@ export default function Auth() {
         }
       }
     } catch (err) {
-      setError(err.message || 'Não foi possível autenticar.');
+      const msg = (err?.message || '').toLowerCase();
+      if (msg.includes('invalid login credentials')) {
+        setError('E-mail ou senha inválidos.');
+      } else if (msg.includes('already registered')) {
+        setError('Este e-mail já está cadastrado.');
+      } else if (msg.includes('email not confirmed')) {
+        setError('Confirme seu e-mail antes de entrar.');
+      } else {
+        setError('Não foi possível autenticar. Tente novamente.');
+      }
     } finally {
       setLoading(false);
     }
