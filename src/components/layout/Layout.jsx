@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, Target, HeartPulse, Columns2, LogOut } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, HeartPulse, Columns2, LogOut } from 'lucide-react';
 import { useData } from '../../context/DataProvider';
 import { Avatar } from '../ui';
 import { formatNumber } from '../../utils';
@@ -10,7 +10,6 @@ const NAV = [
   { to: '/treinos', label: 'Meus treinos', icon: BookMarked },
   { to: '/historico', label: 'Histórico', icon: History },
   { to: '/evolucao', label: 'Evolução', icon: TrendingUp },
-  { to: '/proximo', label: 'Próximo treino', icon: Target },
   { to: '/cardio', label: 'Cardio', icon: HeartPulse },
   { to: '/comparacao', label: 'Comparação', icon: Columns2 },
 ];

@@ -7,7 +7,6 @@ import LogWorkout from './pages/LogWorkout';
 import Templates from './pages/Templates';
 import History from './pages/History';
 import Progress from './pages/Progress';
-import NextWorkout from './pages/NextWorkout';
 import Cardio from './pages/Cardio';
 import Comparison from './pages/Comparison';
 import Auth from './pages/Auth';
@@ -26,7 +25,6 @@ export default function App() {
         <Route path="treinos" element={<Templates />} />
         <Route path="historico" element={<History />} />
         <Route path="evolucao" element={<Progress />} />
-        <Route path="proximo" element={<NextWorkout />} />
         <Route path="cardio" element={<Cardio />} />
         <Route path="comparacao" element={<Comparison />} />
       </Route>

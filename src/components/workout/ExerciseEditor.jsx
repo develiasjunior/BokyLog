@@ -1,9 +1,9 @@
-import { Trash2, Plus, X, ArrowLeftRight } from 'lucide-react';
+import { Trash2, Plus, X, ArrowLeftRight, ArrowUpRight, Sparkles } from 'lucide-react';
 import { Card, Field } from '../ui';
-import { exerciseVolume, SET_TECHNIQUES } from '../../domain/workout';
-import { formatNumber } from '../../utils';
+import { exerciseVolume, formatSetLabel, SET_TECHNIQUES } from '../../domain/workout';
+import { formatDate, formatNumber } from '../../utils';
 
-export default function ExerciseEditor({ exercise, index, errors, onChange, onRemove, onAddSet, onRemoveSet, onSetChange }) {
+export default function ExerciseEditor({ exercise, index, errors, advice, onChange, onRemove, onAddSet, onRemoveSet, onSetChange }) {
   const e = (key) => errors[`ex${index}${key}`];
   const isUnilateral = Boolean(exercise.unilateral);
 
@@ -54,6 +54,25 @@ export default function ExerciseEditor({ exercise, index, errors, onChange, onRe
           Unilateral (D / E)
         </button>
       </div>
+
+      {advice && (
+        <div className="exercise-tip">
+          <div className="exercise-tip-head">
+            <span className={`badge badge-${advice.status}`}>
+              {advice.status === 'up' && <ArrowUpRight size={13} />}
+              {advice.status === 'new' && <Sparkles size={13} />}
+              {advice.label}
+            </span>
+            {advice.lastSession && (
+              <span className="muted">
+                Última ({formatDate(advice.lastSession.date)}):{' '}
+                {advice.lastSession.sets.map((s) => formatSetLabel(s, s.unilateral)).join(', ')}
+              </span>
+            )}
+          </div>
+          <p className="exercise-tip-reason">{advice.reason}</p>
+        </div>
+      )}
 
       <div className="sets">
         <div className={`set-row set-labels ${isUnilateral ? 'set-row-unilateral' : ''}`}>
