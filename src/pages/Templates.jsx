@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Plus, Pencil, Trash2, Copy, X } from 'lucide-react';
+import { Play, Plus, Pencil, Trash2, Copy, X, ArrowLeft, ArrowRight, GripVertical } from 'lucide-react';
 import { useData } from '../context/DataProvider';
 import { Button, Card, EmptyState, Field, PageHeader } from '../components/ui';
 import ExerciseEditor from '../components/workout/ExerciseEditor';
@@ -13,6 +13,56 @@ export default function Templates() {
   const [editing, setEditing] = useState(null);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
+  const [draggedId, setDraggedId] = useState(null);
+  const [optimisticOrder, setOptimisticOrder] = useState(null);
+
+  const orderedTemplates = useMemo(() => {
+    const base = [...templates.items].sort(
+      (a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER)
+    );
+    if (!optimisticOrder) return base;
+    const byId = new Map(base.map((t) => [t.id, t]));
+    const ordered = optimisticOrder.map((id) => byId.get(id)).filter(Boolean);
+    const remaining = base.filter((t) => !optimisticOrder.includes(t.id));
+    return [...ordered, ...remaining];
+  }, [templates.items, optimisticOrder]);
+
+  async function persistOrder(nextList) {
+    setOptimisticOrder(nextList.map((t) => t.id));
+    try {
+      await Promise.all(
+        nextList.map((tpl, idx) =>
+          tpl.order === idx ? Promise.resolve() : templates.save({ ...tpl, order: idx })
+        )
+      );
+    } finally {
+      setOptimisticOrder(null);
+    }
+  }
+
+  async function handleMove(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= orderedTemplates.length) return;
+    const next = [...orderedTemplates];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    await persistOrder(next);
+  }
+
+  async function handleDrop(targetId) {
+    if (!draggedId || draggedId === targetId) {
+      setDraggedId(null);
+      return;
+    }
+    const fromIndex = orderedTemplates.findIndex((t) => t.id === draggedId);
+    const toIndex = orderedTemplates.findIndex((t) => t.id === targetId);
+    setDraggedId(null);
+    if (fromIndex === -1 || toIndex === -1) return;
+    const next = [...orderedTemplates];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    await persistOrder(next);
+  }
 
   if (templates.loading) return null;
   if (templates.error) return <EmptyState title="Erro ao carregar" text={templates.error} />;
@@ -156,18 +206,49 @@ export default function Templates() {
         />
       ) : (
         <div className="grid-list">
-          {templates.items.map((tpl) => {
+          {orderedTemplates.map((tpl, idx) => {
             const totalSets = tpl.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
             return (
-              <Card key={tpl.id} className="template-card">
+              <Card
+                key={tpl.id}
+                className={`template-card ${draggedId === tpl.id ? 'dragging' : ''}`}
+                draggable
+                onDragStart={() => setDraggedId(tpl.id)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => handleDrop(tpl.id)}
+                onDragEnd={() => setDraggedId(null)}
+              >
                 <div className="card-top">
-                  <div>
-                    <h2 className="card-title">{tpl.name}</h2>
-                    <span className="muted">
-                      {tpl.exercises.length} {tpl.exercises.length === 1 ? 'exercício' : 'exercícios'} · {totalSets} séries
+                  <div className="template-title-wrap">
+                    <span className="drag-handle" title="Arraste para reordenar" aria-hidden="true">
+                      <GripVertical size={16} />
                     </span>
+                    <div>
+                      <h2 className="card-title">{tpl.name}</h2>
+                      <span className="muted">
+                        {tpl.exercises.length} {tpl.exercises.length === 1 ? 'exercício' : 'exercícios'} · {totalSets} séries
+                      </span>
+                    </div>
                   </div>
                   <div className="row-actions">
+                    <button
+                      className="icon-btn"
+                      title="Mover para trás"
+                      aria-label={`Mover ${tpl.name} para trás`}
+                      disabled={idx === 0}
+                      onClick={() => handleMove(idx, -1)}
+                    >
+                      <ArrowLeft size={16} />
+                    </button>
+                    <button
+                      className="icon-btn"
+                      title="Mover para frente"
+                      aria-label={`Mover ${tpl.name} para frente`}
+                      disabled={idx === orderedTemplates.length - 1}
+                      onClick={() => handleMove(idx, 1)}
+                    >
+                      <ArrowRight size={16} />
+                    </button>
                     <button className="icon-btn" title="Editar" aria-label={`Editar ${tpl.name}`} onClick={() => startEdit(tpl)}>
                       <Pencil size={17} />
                     </button>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowDownRight, ArrowUpRight, Minus, Sparkles } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -14,6 +15,7 @@ import {
 import { useData } from '../context/DataProvider';
 import { Button, Card, EmptyState, PageHeader } from '../components/ui';
 import { getExerciseHistory, getUniqueExerciseNames, workoutVolume } from '../domain/workout';
+import { analyzeWorkoutPeriod } from '../domain/periodEvolution';
 import { formatDate, formatNumber } from '../utils';
 
 const METRICS = [
@@ -22,11 +24,34 @@ const METRICS = [
   { key: 'volume', label: 'Volume da sessão (kg)', unit: 'kg', color: '#d6912c' },
 ];
 
+const STATUS_LABEL = {
+  up: 'Aumento',
+  hold: 'Manutenção',
+  down: 'Redução',
+  new: 'Novo',
+};
+
+function StatusBadge({ status }) {
+  return (
+    <span className={`badge badge-${status}`}>
+      {status === 'up' && <ArrowUpRight size={13} />}
+      {status === 'down' && <ArrowDownRight size={13} />}
+      {status === 'hold' && <Minus size={13} />}
+      {status === 'new' && <Sparkles size={13} />}
+      {STATUS_LABEL[status] || status}
+    </span>
+  );
+}
+
 export default function Progress() {
   const { workouts } = useData();
   const exercises = useMemo(() => getUniqueExerciseNames(workouts.items), [workouts.items]);
+  const [view, setView] = useState('exercise');
   const [selected, setSelected] = useState('');
   const [metric, setMetric] = useState('maxWeight');
+
+  const weekly = useMemo(() => analyzeWorkoutPeriod(workouts.items, 7), [workouts.items]);
+  const monthly = useMemo(() => analyzeWorkoutPeriod(workouts.items, 30), [workouts.items]);
 
   useEffect(() => {
     if (exercises.length && !exercises.includes(selected)) {
@@ -86,20 +111,151 @@ export default function Progress() {
     <>
       <PageHeader
         title="Evolução"
-        subtitle="Acompanhe sua progressão de carga, 1RM estimado e volume."
+        subtitle="Acompanhe sua progressão por exercício, semanal e mensal."
         action={
-          <select
-            aria-label="Selecionar exercício"
-            className="select-inline"
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}
-          >
-            {exercises.map((name) => (
-              <option key={name} value={name}>{name}</option>
-            ))}
-          </select>
+          <div className="dashboard-actions">
+            <div className="segmented" role="tablist" aria-label="Visualização de evolução">
+              <button type="button" className={`seg-btn ${view === 'exercise' ? 'active' : ''}`} onClick={() => setView('exercise')}>
+                Por exercício
+              </button>
+              <button type="button" className={`seg-btn ${view === 'weekly' ? 'active' : ''}`} onClick={() => setView('weekly')}>
+                Semanal
+              </button>
+              <button type="button" className={`seg-btn ${view === 'monthly' ? 'active' : ''}`} onClick={() => setView('monthly')}>
+                Mensal
+              </button>
+            </div>
+            {view === 'exercise' && (
+              <select
+                aria-label="Selecionar exercício"
+                className="select-inline"
+                value={selected}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                {exercises.map((name) => (
+                  <option key={name} value={name}>{name}</option>
+                ))}
+              </select>
+            )}
+          </div>
         }
       />
+
+      {view === 'weekly' && (
+        <>
+          <div className="stats" style={{ marginBottom: 16 }}>
+            <Card>
+              <span className="muted">Treinos (7 dias)</span>
+              <strong className="stat">{weekly.currCount}</strong>
+              <span className="muted">Anterior: {weekly.prevCount}</span>
+            </Card>
+            <Card>
+              <span className="muted">Volume semanal</span>
+              <strong className="stat">{formatNumber(weekly.currVolume)} kg</strong>
+              <span className="muted">Anterior: {formatNumber(weekly.prevVolume)} kg ({weekly.volumePct >= 0 ? `+${weekly.volumePct}%` : `${weekly.volumePct}%`})</span>
+            </Card>
+          </div>
+
+          {!weekly.exercises.length ? (
+            <EmptyState title="Sem treinos nos últimos 14 dias" text="Registre treinos para comparar a semana atual com a anterior." />
+          ) : (
+            <Card>
+              <h2 className="card-title" style={{ marginBottom: 12 }}>Desempenho por exercício (semana atual × anterior)</h2>
+              <div className="period-list">
+                {weekly.exercises.map((ex) => (
+                  <div key={ex.name} className="period-row">
+                    <div>
+                      <strong>{ex.name}</strong>
+                      <span className="muted">
+                        Carga: {formatNumber(ex.prevMaxWeight)} → <b>{formatNumber(ex.currMaxWeight)} kg</b>
+                        {' · '}Reps méd.: {ex.prevAvgReps} → <b>{ex.currAvgReps}</b>
+                      </span>
+                    </div>
+                    <StatusBadge status={ex.status} />
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+        </>
+      )}
+
+      {view === 'monthly' && (
+        <>
+          <div className="stats" style={{ marginBottom: 16 }}>
+            <Card>
+              <span className="muted">Treinos (30 dias)</span>
+              <strong className="stat">{monthly.currCount}</strong>
+              <span className="muted">Anterior: {monthly.prevCount}</span>
+            </Card>
+            <Card>
+              <span className="muted">Volume mensal</span>
+              <strong className="stat">{formatNumber(monthly.currVolume)} kg</strong>
+              <span className="muted">Anterior: {formatNumber(monthly.prevVolume)} kg ({monthly.volumePct >= 0 ? `+${monthly.volumePct}%` : `${monthly.volumePct}%`})</span>
+            </Card>
+          </div>
+
+          {monthly.chartData.length > 0 && (
+            <Card>
+              <h2 className="card-title" style={{ marginBottom: 12 }}>Histórico de volume no mês</h2>
+              <div className="chart-box">
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={monthly.chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e4e6eb" />
+                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#6c727f' }} />
+                    <YAxis tick={{ fontSize: 12, fill: '#6c727f' }} width={52} />
+                    <Tooltip formatter={(v) => [`${formatNumber(v)} kg`, 'Volume']} contentStyle={{ borderRadius: 12, border: '1px solid #e4e6eb' }} />
+                    <Bar dataKey="volume" fill="#4f5fe8" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
+
+          <div className="compare-grid">
+            <Card>
+              <h3 className="card-title" style={{ marginBottom: 10 }}>Maior progresso no mês</h3>
+              {!monthly.topProgress.length ? (
+                <p className="muted">Nenhum exercício com aumento registrado ainda.</p>
+              ) : (
+                <div className="period-list">
+                  {monthly.topProgress.map((ex) => (
+                    <div key={ex.name} className="period-row">
+                      <div>
+                        <strong>{ex.name}</strong>
+                        <span className="muted">{formatNumber(ex.prevMaxWeight)} → <b>{formatNumber(ex.currMaxWeight)} kg</b></span>
+                      </div>
+                      <StatusBadge status="up" />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+
+            <Card>
+              <h3 className="card-title" style={{ marginBottom: 10 }}>Estagnação ou regressão</h3>
+              {!monthly.attentionList.length ? (
+                <p className="muted">Nenhum exercício estagnado ou em queda.</p>
+              ) : (
+                <div className="period-list">
+                  {monthly.attentionList.map((ex) => (
+                    <div key={ex.name} className="period-row">
+                      <div>
+                        <strong>{ex.name}</strong>
+                        <span className="muted">{formatNumber(ex.prevMaxWeight)} → <b>{formatNumber(ex.currMaxWeight)} kg</b></span>
+                      </div>
+                      <StatusBadge status={ex.status} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </div>
+        </>
+      )}
+
+      {view === 'exercise' && (
+        <>
 
       <div className="stats" style={{ marginBottom: 16 }}>
         <Card><span className="muted">Carga máxima (PR)</span><strong className="stat">{formatNumber(prWeight)} kg</strong></Card>
@@ -179,6 +335,8 @@ export default function Progress() {
           </ResponsiveContainer>
         </div>
       </Card>
+        </>
+      )}
     </>
   );
 }

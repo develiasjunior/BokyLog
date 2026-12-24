@@ -4,7 +4,15 @@ import { Plus } from 'lucide-react';
 import { useData } from '../context/DataProvider';
 import { Button, Card, Field, PageHeader } from '../components/ui';
 import ExerciseEditor from '../components/workout/ExerciseEditor';
-import { emptyExercise, emptySet, emptyWorkout, normalizeWorkout, workoutFromTemplate, workoutVolume } from '../domain/workout';
+import {
+  emptyExercise,
+  emptySet,
+  emptyWorkout,
+  normalizeWorkout,
+  suggestExerciseProgression,
+  workoutFromTemplate,
+  workoutVolume,
+} from '../domain/workout';
 import { validateWorkout } from '../domain/validation';
 import { formatNumber } from '../utils';
 
@@ -113,6 +121,7 @@ export default function LogWorkout() {
 
       {workout.exercises.map((ex, i) => (
         <ExerciseEditor key={ex.id} exercise={ex} index={i} errors={errors}
+          advice={ex.name.trim() ? suggestExerciseProgression(ex, workouts.items) : null}
           onChange={(patch) => updateExercise(i, patch)}
           onRemove={() => setExercises((list) => list.filter((_, k) => k !== i))}
           onAddSet={() => updateSets(i, (sets) => [...sets, emptySet(sets.at(-1)?.weight ?? '')])}

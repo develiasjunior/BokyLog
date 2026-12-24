@@ -82,7 +82,11 @@ textarea { margin-top: 14px; resize: vertical; min-height: 44px; color: var(--in
 .row-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .card-foot { margin-top: 16px; display: flex; justify-content: flex-end; }
 
-.template-card { display: flex; flex-direction: column; justify-content: space-between; }
+.template-card { display: flex; flex-direction: column; justify-content: space-between; cursor: grab; transition: opacity .15s, transform .15s; }
+.template-card.dragging { opacity: .55; transform: scale(.98); }
+.template-title-wrap { display: flex; align-items: start; gap: 6px; }
+.drag-handle { color: var(--ink-2); padding-top: 3px; cursor: grab; flex-shrink: 0; }
+.icon-btn:disabled { opacity: .3; cursor: default; }
 .exercise-preview { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: .9rem; }
 .exercise-preview li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--surface-2); }
 .exercise-preview li:last-child { border-bottom: 0; }
@@ -153,6 +157,13 @@ textarea { margin-top: 14px; resize: vertical; min-height: 44px; color: var(--in
 .photo-thumb img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); }
 .photo-thumb-foot { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
 .day-activity-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.exercise-tip { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); display: grid; gap: 4px; }
+.exercise-tip-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; }
+.exercise-tip-reason { font-size: .84rem; color: var(--ink-2); }
+.period-list { display: grid; gap: 10px; }
+.period-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--surface-2); }
+.period-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.period-row strong { display: block; font-size: .95rem; }
 
 .profile-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .profile-strip div { display: grid; gap: 2px; }
