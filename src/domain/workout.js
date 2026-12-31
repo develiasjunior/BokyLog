@@ -187,10 +187,13 @@ export function getExerciseHistory(workouts, exerciseName) {
         0
       );
       const volume = matches.reduce((sum, ex) => sum + exerciseVolume(ex), 0);
+      const exerciseIndex = w.exercises.findIndex((ex) => ex.name.trim().toLowerCase() === target);
       return [{
         date: w.date,
         workoutId: w.id,
         workoutName: w.name,
+        templateId: w.templateId || null,
+        exerciseIndex,
         sets: allSets,
         maxWeight,
         best1RM,
@@ -200,9 +203,9 @@ export function getExerciseHistory(workouts, exerciseName) {
     });
 }
 
-export function suggestExerciseProgression(exercise, workouts) {
-  const history = getExerciseHistory(workouts, exercise.name);
-  if (!history.length) {
+export function suggestExerciseProgression(exercise, workouts, context = {}) {
+  const fullHistory = getExerciseHistory(workouts, exercise.name);
+  if (!fullHistory.length) {
     return {
       status: 'new',
       label: 'Sem histórico',
@@ -210,6 +213,32 @@ export function suggestExerciseProgression(exercise, workouts) {
       suggestedWeight: null,
       lastSession: null,
     };
+  }
+
+  const { workoutName = '', templateId = null, exerciseIndex = null } = context;
+  const cleanName = workoutName.trim().toLowerCase();
+  const sameWorkout = (h) =>
+    (templateId && h.templateId === templateId) ||
+    (cleanName && h.workoutName.trim().toLowerCase() === cleanName);
+  const sameOrder = (h) => exerciseIndex !== null && h.exerciseIndex === exerciseIndex;
+
+  let history = fullHistory.filter((h) => sameWorkout(h) && sameOrder(h));
+  let contextLabel = '';
+  if (history.length) {
+    contextLabel = ` (${exerciseIndex + 1}º exercício${workoutName ? ` em ${workoutName}` : ''})`;
+  } else {
+    history = fullHistory.filter((h) => sameOrder(h));
+    if (history.length) {
+      contextLabel = ` (como ${exerciseIndex + 1}º exercício)`;
+    } else {
+      history = fullHistory.filter((h) => sameWorkout(h));
+      if (history.length) {
+        contextLabel = workoutName ? ` (em ${workoutName})` : '';
+      } else {
+        history = fullHistory;
+        contextLabel = ' (histórico geral)';
+      }
+    }
   }
 
   const last = history[history.length - 1];
@@ -228,7 +257,7 @@ export function suggestExerciseProgression(exercise, workouts) {
     return {
       status: 'up',
       label: `Subir para ${nextWeight} kg`,
-      reason: `Você bateu ${maxRep}+ reps em todas as séries com ${topWeight} kg. Hora de aumentar +${increment} kg.`,
+      reason: `Você bateu ${maxRep}+ reps em todas as séries com ${topWeight} kg${contextLabel}. Hora de aumentar +${increment} kg.`,
       suggestedWeight: nextWeight,
       lastSession: last,
     };
@@ -238,7 +267,7 @@ export function suggestExerciseProgression(exercise, workouts) {
     return {
       status: 'down',
       label: `Consolidar ${topWeight} kg`,
-      reason: `Algumas séries ficaram abaixo de ${minRep} reps. Mantenha ${topWeight} kg até estabilizar a faixa.`,
+      reason: `Algumas séries ficaram abaixo de ${minRep} reps${contextLabel}. Mantenha ${topWeight} kg até estabilizar a faixa.`,
       suggestedWeight: topWeight,
       lastSession: last,
     };
@@ -247,7 +276,7 @@ export function suggestExerciseProgression(exercise, workouts) {
   return {
     status: 'hold',
     label: `Manter ${topWeight} kg`,
-    reason: `Dentro da faixa (${minRep}–${maxRep} reps). Tente ganhar +1 rep por série antes de subir a carga.`,
+    reason: `Dentro da faixa (${minRep}–${maxRep} reps)${contextLabel}. Tente ganhar +1 rep por série antes de subir a carga.`,
     suggestedWeight: topWeight,
     lastSession: last,
   };

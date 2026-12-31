@@ -121,7 +121,15 @@ export default function LogWorkout() {
 
       {workout.exercises.map((ex, i) => (
         <ExerciseEditor key={ex.id} exercise={ex} index={i} errors={errors}
-          advice={ex.name.trim() ? suggestExerciseProgression(ex, workouts.items) : null}
+          advice={
+            ex.name.trim()
+              ? suggestExerciseProgression(ex, workouts.items, {
+                  workoutName: workout.name,
+                  templateId: workout.templateId,
+                  exerciseIndex: i,
+                })
+              : null
+          }
           onChange={(patch) => updateExercise(i, patch)}
           onRemove={() => setExercises((list) => list.filter((_, k) => k !== i))}
           onAddSet={() => updateSets(i, (sets) => [...sets, emptySet(sets.at(-1)?.weight ?? '')])}

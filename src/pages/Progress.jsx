@@ -53,6 +53,39 @@ export default function Progress() {
   const weekly = useMemo(() => analyzeWorkoutPeriod(workouts.items, 7), [workouts.items]);
   const monthly = useMemo(() => analyzeWorkoutPeriod(workouts.items, 30), [workouts.items]);
 
+  const dailySessions = useMemo(() => {
+    const asc = [...workouts.items].sort(
+      (a, b) => a.date.localeCompare(b.date) || (a.createdAt || '').localeCompare(b.createdAt || '')
+    );
+    const lastByWorkout = new Map();
+    const enriched = asc.map((w) => {
+      const vol = workoutVolume(w);
+      const key = w.templateId || w.name.trim().toLowerCase();
+      const prevVol = lastByWorkout.get(key);
+      lastByWorkout.set(key, vol);
+
+      let intensity = 'new';
+      let pct = 0;
+      if (prevVol !== undefined && prevVol > 0) {
+        pct = Math.round(((vol - prevVol) / prevVol) * 100);
+        intensity = pct >= 5 ? 'up' : pct <= -5 ? 'down' : 'hold';
+      }
+
+      const setsCount = w.exercises.reduce((s, ex) => s + ex.sets.length, 0);
+      return {
+        id: w.id,
+        date: w.date,
+        name: w.name,
+        volume: vol,
+        exercisesCount: w.exercises.length,
+        setsCount,
+        intensity,
+        pct,
+      };
+    });
+    return enriched.reverse();
+  }, [workouts.items]);
+
   useEffect(() => {
     if (exercises.length && !exercises.includes(selected)) {
       setSelected(exercises[0]);
@@ -118,6 +151,9 @@ export default function Progress() {
               <button type="button" className={`seg-btn ${view === 'exercise' ? 'active' : ''}`} onClick={() => setView('exercise')}>
                 Por exercício
               </button>
+              <button type="button" className={`seg-btn ${view === 'general' ? 'active' : ''}`} onClick={() => setView('general')}>
+                Geral
+              </button>
               <button type="button" className={`seg-btn ${view === 'weekly' ? 'active' : ''}`} onClick={() => setView('weekly')}>
                 Semanal
               </button>
@@ -140,6 +176,54 @@ export default function Progress() {
           </div>
         }
       />
+
+      {view === 'general' && (
+        <>
+          <div className="stats" style={{ marginBottom: 16 }}>
+            <Card>
+              <span className="muted">Treinos registrados</span>
+              <strong className="stat">{dailySessions.length}</strong>
+            </Card>
+            <Card>
+              <span className="muted">Média de volume/treino</span>
+              <strong className="stat">
+                {formatNumber(
+                  dailySessions.length
+                    ? Math.round(dailySessions.reduce((s, d) => s + d.volume, 0) / dailySessions.length)
+                    : 0
+                )}{' '}
+                kg
+              </strong>
+            </Card>
+            <Card>
+              <span className="muted">Evolução mensal</span>
+              <strong className="stat">{monthly.volumePct >= 0 ? `+${monthly.volumePct}%` : `${monthly.volumePct}%`}</strong>
+            </Card>
+          </div>
+
+          <Card>
+            <h2 className="card-title" style={{ marginBottom: 12 }}>Histórico geral por dia e treino</h2>
+            <div className="period-list">
+              {dailySessions.map((d) => (
+                <div key={d.id} className="period-row">
+                  <div>
+                    <strong>{d.name} · {formatDate(d.date)}</strong>
+                    <span className="muted">
+                      {d.exercisesCount} exercícios · {d.setsCount} séries · <b>{formatNumber(d.volume)} kg</b>
+                    </span>
+                  </div>
+                  <span className={`badge badge-${d.intensity}`}>
+                    {d.intensity === 'up' && <><ArrowUpRight size={13} /> Mais pesado (+{d.pct}%)</>}
+                    {d.intensity === 'down' && <><ArrowDownRight size={13} /> Mais leve ({d.pct}%)</>}
+                    {d.intensity === 'hold' && <><Minus size={13} /> Estável</>}
+                    {d.intensity === 'new' && <><Sparkles size={13} /> 1º registro</>}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
 
       {view === 'weekly' && (
         <>
