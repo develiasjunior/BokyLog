@@ -7,3 +7,14 @@
   --shadow: 0 1px 2px rgba(31,35,42,.05), 0 8px 24px -12px rgba(31,35,42,.14);
   --font: 'Archivo', system-ui, sans-serif;
 }
+
+[data-theme="dark"] {
+  --bg: #111318;
+  --surface: #1b1f27;
+  --surface-2: #242934;
+  --border: #313745;
+  --ink: #eef0f4;
+  --ink-2: #9aa3b2;
+  --structure: #0c0e12;
+  --shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px -12px rgba(0,0,0,.45);
+}

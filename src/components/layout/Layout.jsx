@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, HeartPulse, Columns2, LogOut } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, BookMarked, History, TrendingUp, HeartPulse, Columns2, LogOut, Moon, Sun } from 'lucide-react';
 import { useData } from '../../context/DataProvider';
 import { Avatar } from '../ui';
 import { formatNumber } from '../../utils';
@@ -16,6 +17,14 @@ const NAV = [
 
 export default function Layout() {
   const { profile, signOut, isSupabaseConfigured } = useData();
+  const [theme, setTheme] = useState(() => localStorage.getItem('bokylog:theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('bokylog:theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   return (
     <div className="shell">
@@ -43,6 +52,18 @@ export default function Layout() {
           )}
         </nav>
       </aside>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={theme === 'dark'}
+        aria-label={theme === 'dark' ? 'Desativar modo escuro' : 'Ativar modo escuro'}
+        className={`theme-switch ${theme === 'dark' ? 'is-dark' : ''}`}
+        onClick={toggleTheme}
+      >
+        <span className="theme-switch-thumb">
+          {theme === 'dark' ? <Moon size={13} /> : <Sun size={13} />}
+        </span>
+      </button>
       <main className="content"><Outlet /></main>
     </div>
   );
